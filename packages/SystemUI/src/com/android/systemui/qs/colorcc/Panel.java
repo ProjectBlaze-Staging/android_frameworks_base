@@ -174,7 +174,7 @@ public final class Panel extends FrameLayout {
     private static final String EXTRA_BRIGHTNESS = "screen_extra_brightness";
     private static final long FRAME_BUDGET_NS = 16700000;
     private static final float FULLY_OPEN = 0.99f;
-    private static final int GAP = 14;
+    private static final int GAP = 12;
     private static final int GESTURE_ROOM = 22;
     private static final int GLASS_CARD_ON = 587202559;
     private static final int GLASS_DISC_ON = -83886081;
@@ -551,7 +551,7 @@ public final class Panel extends FrameLayout {
 
     /* JADX INFO: Access modifiers changed from: private */
     public int tileRow() {
-        return this.tileNames ? TILE_ROW_HEIGHT : TILE_ROW_BARE;
+        return this.tileNames ? 90 : TILE_ROW_BARE;
     }
 
     private static long brightnessEvents() {
@@ -1101,7 +1101,7 @@ public final class Panel extends FrameLayout {
         this.brightness = slider;
         slider.setIcon(Icons.of("M12,7c-2.76,0 -5,2.24 -5,5s2.24,5 5,5 5,-2.24 5,-5 -2.24,-5 -5,-5zM2,13h2c0.55,0 1,-0.45 1,-1s-0.45,-1 -1,-1H2c-0.55,0 -1,0.45 -1,1s0.45,1 1,1zM20,13h2c0.55,0 1,-0.45 1,-1s-0.45,-1 -1,-1h-2c-0.55,0 -1,0.45 -1,1s0.45,1 1,1zM11,2v2c0,0.55 0.45,1 1,1s1,-0.45 1,-1V2c0,-0.55 -0.45,-1 -1,-1s-1,0.45 -1,1zM11,20v2c0,0.55 0.45,1 1,1s1,-0.45 1,-1v-2c0,-0.55 -0.45,-1 -1,-1s-1,0.45 -1,1zM5.99,4.58c-0.39,-0.39 -1.03,-0.39 -1.41,0 -0.39,0.39 -0.39,1.03 0,1.41l1.06,1.06c0.39,0.39 1.03,0.39 1.41,0s0.39,-1.03 0,-1.41L5.99,4.58zM18.36,16.95c-0.39,-0.39 -1.03,-0.39 -1.41,0 -0.39,0.39 -0.39,1.03 0,1.41l1.06,1.06c0.39,0.39 1.03,0.39 1.41,0 0.39,-0.39 0.39,-1.03 0,-1.41l-1.06,-1.06zM19.42,5.99c0.39,-0.39 0.39,-1.03 0,-1.41 -0.39,-0.39 -1.03,-0.39 -1.41,0l-1.06,1.06c-0.39,0.39 -0.39,1.03 0,1.41s1.03,0.39 1.41,0l1.06,-1.06zM7.05,18.36c0.39,-0.39 0.39,-1.03 0,-1.41 -0.39,-0.39 -1.03,-0.39 -1.41,0l-1.06,1.06c-0.39,0.39 -0.39,1.03 0,1.41s1.03,0.39 1.41,0l1.06,-1.06z"));
         slider.setIconSpin(180.0f);
-        slider.setIconColor(-874996);
+        slider.setIconColor(0xEB22222A);
         slider.setContentDescription(word("brightness", new Object[0]));
         slider.setListener(new Slider.Listener() { // from class: dev.colorcc.Panel.101
             @Override // dev.colorcc.Slider.Listener
@@ -2309,7 +2309,7 @@ public final class Panel extends FrameLayout {
             Object parent = view.getParent();
             view = parent instanceof View ? (View) parent : null;
         }
-        final int r7 = Math.max(0, dp(landscape() ? DROP_TOP : 88.0f) - top);
+        final int r7 = Math.max(0, dp(landscape() ? DROP_TOP : 110.0f) - top);
         this.headerPadding = r7;
         measureScroll();
         if (r7 != this.column.getPaddingTop()) {
@@ -2361,8 +2361,8 @@ public final class Panel extends FrameLayout {
 
     /* JADX INFO: renamed from: lambda$onLayout$38$dev-colorcc-Panel, reason: not valid java name */
     /* synthetic */ void m60lambda$onLayout$38$devcolorccPanel(int r6) {
-        this.column.setPadding(dp(24.0f), r6, dp(24.0f), 0);
-        this.side.setPadding(dp(24.0f), r6, dp(24.0f), 0);
+        this.column.setPadding(dp(24.0f), r6, dp(24.0f), dp(28.0f));
+        this.side.setPadding(dp(24.0f), r6, dp(24.0f), dp(28.0f));
     }
 
     /* JADX INFO: renamed from: lambda$onLayout$39$dev-colorcc-Panel, reason: not valid java name */
@@ -2382,7 +2382,7 @@ public final class Panel extends FrameLayout {
     /* synthetic */ void m62lambda$onLayout$40$devcolorccPanel() {
         reglaze(this.content);
     }
-
+    private boolean mClosingToNC = false;
     @Override // android.view.ViewGroup, android.view.View
     public boolean dispatchTouchEvent(MotionEvent motionEvent) {
         if (!this.interactive) {
@@ -2393,6 +2393,31 @@ public final class Panel extends FrameLayout {
         } else {
             trackSwipe(motionEvent);
         }
+        int act = motionEvent.getActionMasked();
+                if (act == MotionEvent.ACTION_DOWN) {
+                    mClosingToNC = false;
+                } else if (mClosingToNC) {
+                    if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
+                        mClosingToNC = false;
+                    }
+                    return true;
+                }
+                if (act == MotionEvent.ACTION_MOVE
+                        && !isOverControl(this.swipeDownX, this.swipeDownY)
+                        && !this.pager.canScrollHorizontally(-1)
+                        && !ColorCCBridge.isSlidingPages()) {
+                    float dx = motionEvent.getRawX() - this.swipeDownX;
+                    float dy = Math.abs(motionEvent.getRawY() - this.swipeDownY);
+                    if (dx > this.touchSlop && dx > dy * 1.2f) {
+                        mClosingToNC = true;
+                        MotionEvent cancel = MotionEvent.obtain(motionEvent);
+                        cancel.setAction(MotionEvent.ACTION_CANCEL);
+                        super.dispatchTouchEvent(cancel);
+                        cancel.recycle();
+                        ColorCCBridge.animateHorizontalShadeSlide(false);
+                        return true;
+                    }
+                }
         if (motionEvent.getActionMasked() == 0 && Boolean.FALSE.equals(collapsibleAt(motionEvent.getRawX(), motionEvent.getRawY()))) {
             if (getParent() != null) {
                 getParent().requestDisallowInterceptTouchEvent(true);
@@ -2435,9 +2460,9 @@ public final class Panel extends FrameLayout {
                     int r2 = Logic.swipeOwner(rawX - this.swipeDownX, rawY - this.swipeDownY, this.touchSlop, this.pager.canScrollHorizontally(-1), this.pager.canScrollHorizontally(1));
                     this.swipeOwner = r2;
                     if (r2 != 0) {
-                        if (r2 == 1 && getParent() != null) {
-                            getParent().requestDisallowInterceptTouchEvent(true);
-                        }
+                    if (r2 == 1 && getParent() != null) {
+                        getParent().requestDisallowInterceptTouchEvent(true);
+                    }
                         ColorCCBridge.log("tile swipe goes to ".concat(this.swipeOwner == 1 ? "pager" : "shade"));
                     }
                 }
@@ -2886,7 +2911,7 @@ public final class Panel extends FrameLayout {
         } else if (zSlideRunning) {
             f6 = this.slide.away ? 0.0f : 1.0f;
         } else if (this.slide.waitingToSlideIn()) {
-            f6 = 0.0f;
+            f6 = Logic.revealTarget(f3, this.page);
         } else {
             f6 = Logic.revealTarget(f3, this.page);
         }
@@ -12220,7 +12245,7 @@ public final class Panel extends FrameLayout {
 
         /* JADX INFO: Access modifiers changed from: private */
         /* JADX WARN: Code restructure failed: missing block: B:11:0x003d, code lost:
-        
+
             if (java.lang.Boolean.FALSE.equals(quiet(new dev.colorcc.Panel.Editor.AnonymousClass57())) != false) goto L12;
          */
         /*

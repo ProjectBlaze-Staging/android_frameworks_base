@@ -323,7 +323,16 @@ fun StatusBarDynamicIslandContainer(
                                     else cutoutSpec.cutoutCenterX - natural
                             }
                     } else {
-                        Modifier.offset(x = cutoutSpec.horizontalOffset)
+                        val center =
+                            LocalView.current.rootView.width.takeIf { it > 0 }?.div(2f)
+                                ?: (LocalView.current.resources.displayMetrics.widthPixels / 2f)
+                        Modifier.onPlaced { naturalCenterX = it.boundsInWindow().center.x }
+                            .graphicsLayer {
+                                val natural = naturalCenterX
+                                translationX =
+                                    if (natural.isNaN() || natural == 0f) 0f
+                                    else center - natural
+                            }
                     }
                 )
                 .then(

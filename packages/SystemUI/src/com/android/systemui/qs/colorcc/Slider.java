@@ -305,7 +305,8 @@ final class Slider extends View {
                 width = height;
             }
             float f8 = r9;
-            int r11 = ((Integer) this.argb.evaluate(Logic.clamp(((width * fValue) - f8) / f7), -1, Integer.valueOf(this.iconColor))).intValue();
+            float fillRatio = Logic.clamp(((width * fValue) - f8) / f7);
+            int r11 = fillRatio >= 0.5f ? this.iconColor : -1;
             this.icon.setTint(r11);
             this.icon.setLevel(Math.round(Logic.clamp(fValue) * 10000.0f));
             Drawable drawable = this.icon;

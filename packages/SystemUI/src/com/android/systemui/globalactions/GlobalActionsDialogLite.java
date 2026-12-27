@@ -1153,6 +1153,9 @@ public class GlobalActionsDialogLite implements DialogInterface.OnDismissListene
         if (mRestartAdapter == null) {
             mRestartAdapter = new MyRestartOptionsAdapter();
         }
+        if (mDelegate != null) {
+            mDelegate.dismissWithoutAnimation();
+        }
         mRestartDialog = GlobalActionsPowerDialog.create(mContext, mRestartAdapter);
         mRestartDialog.show();
     }
@@ -2103,16 +2106,23 @@ public class GlobalActionsDialogLite implements DialogInterface.OnDismissListene
             messageView.setTypeface(
                     Typeface.create(FontStyles.GSF_LABEL_LARGE_EMPHASIZED, Typeface.NORMAL));
 
-            icon.setImageDrawable(action.getIcon(mContext));
-            icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            boolean isDark = (mContext.getResources().getConfiguration().uiMode
+                                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+                        int fgColor = isDark ? 0xFFF5F7FA : 0xFF1F242D;
 
-            if (action.getMessage() != null) {
-                messageView.setText(action.getMessage());
-            } else {
-                messageView.setText(action.getMessageResId());
-            }
-            applyAmeOsPowerButtonStyle(view, action);
-            return view;
+                        icon.setImageDrawable(action.getIcon(mContext));
+                        icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                        icon.setColorFilter(fgColor);
+
+                        if (action.getMessage() != null) {
+                            messageView.setText(action.getMessage());
+                        } else {
+                            messageView.setText(action.getMessageResId());
+                        }
+                        messageView.setTextColor(fgColor);
+                        applyAmeOsPowerButtonStyle(view, action);
+                        return view;
         }
 
         private boolean onLongClickItem(int position) {

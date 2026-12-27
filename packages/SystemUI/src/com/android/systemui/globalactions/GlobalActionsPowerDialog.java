@@ -15,6 +15,8 @@
  */
 package com.android.systemui.globalactions;
 
+import android.content.res.Configuration;
+import android.graphics.drawable.GradientDrawable;
 import android.annotation.NonNull;
 import android.app.Dialog;
 import android.content.Context;
@@ -44,18 +46,30 @@ public class GlobalActionsPowerDialog {
         }
 
         Resources res = context.getResources();
+                float d = res.getDisplayMetrics().density;
+                boolean isDark = (res.getConfiguration().uiMode
+                        & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
 
-        Dialog dialog = new Dialog(context);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setContentView(listView);
+                GradientDrawable cardBg = new GradientDrawable();
+                cardBg.setShape(GradientDrawable.RECTANGLE);
+                cardBg.setCornerRadius(28f * d);
+                cardBg.setColor(isDark ? 0xE61C1C22 : 0xF5F4F5F8);
+                cardBg.setStroke(Math.round(1f * d), isDark ? 0x33FFFFFF : 0x1A000000);
 
-        Window window = dialog.getWindow();
-        window.setType(WindowManager.LayoutParams.TYPE_VOLUME_OVERLAY);
-        window.setTitle(""); // prevent Talkback from speaking first item name twice
-        window.setBackgroundDrawable(res.getDrawable(
-                com.android.systemui.res.R.drawable.control_background, context.getTheme()));
-        window.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+                Dialog dialog = new Dialog(context);
+                dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+                dialog.setContentView(listView);
 
-        return dialog;
+                Window window = dialog.getWindow();
+                window.setType(WindowManager.LayoutParams.TYPE_VOLUME_OVERLAY);
+                window.setTitle(""); // prevent Talkback from speaking first item name twice
+                window.setBackgroundDrawable(cardBg);
+                window.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM
+                        | WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                WindowManager.LayoutParams lp = window.getAttributes();
+                lp.dimAmount = 0.35f;
+                window.setAttributes(lp);
+
+                return dialog;
     }
 }

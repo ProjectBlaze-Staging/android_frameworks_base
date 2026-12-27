@@ -382,18 +382,98 @@ public final class ColorCCBridge {
             p.requestUpdate();
         }
     }
+    private static android.animation.ValueAnimator sSlideAnimator;
+        private static boolean sSlideAnimatorCanceled;
+        private static java.util.function.Consumer<Boolean> sPageSwitchListener;
 
-    public static void onHorizontalShadeSlideEnd(boolean landedOnControls) {
-        currentState = landedOnControls ? 0 : 1;
-        stateOnDown = currentState;
-        stateToChange = currentState;
-        draggedFraction = 0.0f;
-        PageSwipe.onNativeSlideEnd();
-        Panel p = panel;
-        if (p != null) {
-            p.requestUpdate();
-        }
-    }
+            public static void setPageSwitchListener(java.util.function.Consumer<Boolean> listener) {
+                sPageSwitchListener = listener;
+            }
+        public static void animateHorizontalShadeSlide(final boolean toControls) {
+                Panel p = panel;
+                if (p == null) {
+                    onHorizontalShadeSlideEnd(toControls);
+                    return;
+                }
+                if (sSlideAnimator != null) {
+                    sSlideAnimatorCanceled = true;
+                    sSlideAnimator.cancel();
+                    sSlideAnimator = null;
+                }
+                sSlideAnimatorCanceled = false;
+                final float shift = Math.max(1f, p.getWidth()) * 0.42f;
+                p.setVisibility(View.VISIBLE);
+                p.setTranslationY(0.0f);
+                p.setTranslationX(toControls ? shift : 0.0f);
+                p.setAlpha(toControls ? 0.0f : 1.0f);
+                p.setScaleX(toControls ? 0.96f : 1.0f);
+                p.setScaleY(toControls ? 0.96f : 1.0f);
+                onHorizontalShadeSlide(0.0f, toControls);
+
+                android.animation.ValueAnimator anim =
+                        android.animation.ValueAnimator.ofFloat(0.0f, 1.0f);
+                anim.setDuration(280L);
+                anim.setInterpolator(
+                        new android.view.animation.PathInterpolator(0.2f, 0.0f, 0.0f, 1.0f));
+                anim.addUpdateListener(a -> {
+                    float f = (Float) a.getAnimatedValue();
+                    onHorizontalShadeSlide(f, toControls);
+                    Panel cur = panel;
+                    if (cur != null) {
+                        cur.setTranslationY(0.0f);
+                        cur.setTranslationX(toControls ? shift * (1.0f - f) : shift * f);
+                        float s = toControls ? (0.96f + 0.04f * f) : (1.0f - 0.04f * f);
+                        cur.setScaleX(s);
+                        cur.setScaleY(s);
+                        cur.setAlpha(toControls ? f : (1.0f - f));
+                    }
+                });
+                anim.addListener(new android.animation.AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationCancel(android.animation.Animator animation) {
+                        sSlideAnimatorCanceled = true;
+                    }
+
+                    @Override
+                    public void onAnimationEnd(android.animation.Animator animation) {
+                        sSlideAnimator = null;
+                        if (!sSlideAnimatorCanceled) {
+                            onHorizontalShadeSlideEnd(toControls);
+                        }
+                    }
+                });
+                sSlideAnimator = anim;
+                anim.start();
+            }
+
+            public static void onHorizontalShadeSlideEnd(boolean landedOnControls) {
+                if (sSlideAnimator != null) {
+                    sSlideAnimatorCanceled = true;
+                    sSlideAnimator.cancel();
+                    sSlideAnimator = null;
+                }
+                currentState = landedOnControls ? 0 : 1;
+                stateOnDown = currentState;
+                stateToChange = currentState;
+                draggedFraction = 0.0f;
+                PageSwipe.touching = false;
+                PageSwipe.onNativeSlideEnd();
+                Panel p = panel;
+                if (p != null) {
+                    p.setTranslationX(0.0f);
+                    p.setTranslationY(0.0f);
+                    p.setScaleX(1.0f);
+                    p.setScaleY(1.0f);
+                    p.setVisibility(landedOnControls ? View.VISIBLE : View.INVISIBLE);
+                    p.setAlpha(landedOnControls ? 1.0f : 0.0f);
+                    p.onShadeExpansion(landedOnControls ? 1.0f : 0.0f);
+                    p.requestUpdate();
+                    p.postInvalidateOnAnimation();
+                    if (sPageSwitchListener != null) {
+                        sPageSwitchListener.accept(landedOnControls);
+                    }
+                }
+            }
 
     public static void onQsExpansionChanged(float qsExp, float panelExp) {
         qsExpansion = Logic.clamp(qsExp);
@@ -405,6 +485,17 @@ public final class ColorCCBridge {
                 draggedFraction = 0.0f;
             }
             PageSwipe.onNativeSlideEnd();
+        } else if (qsExpansion >= 0.85f && currentState == 1) {
+            currentState = 0;
+            stateOnDown = 0;
+            stateToChange = 0;
+            draggedFraction = 1.0f;
+            Panel pSync = panel;
+            if (pSync != null) {
+                pSync.onShadeExpansion(1.0f);
+                pSync.requestUpdate();
+                pSync.postInvalidateOnAnimation();
+            }
         }
         Panel p = panel;
         if (p != null && isColorCCEnabled(p.getContext())) {
@@ -570,7 +661,7 @@ public final class ColorCCBridge {
             if (view == null) continue;
             try {
                 boolean enabled = isColorCCEnabled(view.getContext());
-                Glass.dark = (view.getResources().getConfiguration().uiMode & 48) == 32;
+                Glass.dark = true;
                 boolean z = enabled && footerGlass && !(Glass.look == 2 && !Glass.dark);
                 Drawable background = view.getBackground();
                 int paddingLeft = view.getPaddingLeft();
@@ -608,7 +699,7 @@ public final class ColorCCBridge {
     }
 
     static boolean noteGlassy(View view) {
-        Glass.dark = (view.getResources().getConfiguration().uiMode & 48) == 32;
+        Glass.dark = true;
         return notifGlass && !((Glass.look == 2 && !Glass.dark)
                 || view.getClass().getSimpleName().contains("Shelf"));
     }

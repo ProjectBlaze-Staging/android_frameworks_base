@@ -830,10 +830,16 @@ fun rememberDynamicIslandCutoutSpec(): DynamicIslandCutoutSpec {
         }
 
     return with(density) {
-        if (topCutout == null || rootWidthPx <= 0) {
+        val isCenteredCutout =
+            topCutout != null &&
+                rootWidthPx > 0 &&
+                kotlin.math.abs(topCutout.exactCenterX() - (rootWidthPx / 2f)) < (rootWidthPx * 0.15f)
+
+        if (!isCenteredCutout || topCutout == null || rootWidthPx <= 0) {
             DynamicIslandCutoutSpec(
-                embeddedGapWidth = DynamicIslandEmbeddedGapFallbackWidth,
+                embeddedGapWidth = 0.dp,
                 horizontalOffset = 0.dp,
+                cutoutCenterX = null,
             )
         } else {
             val embeddedGapWidthDp =
