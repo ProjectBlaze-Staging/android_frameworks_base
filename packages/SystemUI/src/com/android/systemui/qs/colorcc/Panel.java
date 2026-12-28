@@ -2148,9 +2148,12 @@ public final class Panel extends FrameLayout {
         int r6 = configuration.uiMode & 48;
         if (r6 != this.uiNight) {
             this.uiNight = r6;
+            Glass.dark = (r6 == 32);
+            setBackgroundColor(Glass.dark ? 0x66000000 : 0x00000000);
             this.releaseGpu.run();
             this.backdropLogged = false;
             ColorCCBridge.themeLogs = TILES_PER_ROW;
+            invalidate();
             ColorCCBridge.log("light or dark switched: the GPU blur is made again");
         }
     }
@@ -3841,6 +3844,7 @@ public final class Panel extends FrameLayout {
         refreshActiveApps();
         this.main.removeCallbacks(this.releaseGpu);
         Glass.dark = (getResources().getConfiguration().uiMode & 48) == 32;
+        setBackgroundColor(Glass.dark ? 0x66000000 : 0x00000000);
         this.quickCapture = true;
         guard(new AnonymousClass35());
         this.settleWorkPending = true;

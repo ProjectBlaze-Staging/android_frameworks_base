@@ -111,20 +111,22 @@ public final class ColorCCBridge {
     }
 
     public static boolean isColorCCEnabled(Context context) {
-        if (context == null) return true;
-        if (readCrashes() >= MAX_CRASHES) {
-            return false;
+            String defaultQs = android.os.SystemProperties.get("ro.blaze.default_qs", "rising");
+            boolean defaultUseColorCC = "colorcc".equalsIgnoreCase(defaultQs);
+            if (context == null) return defaultUseColorCC;
+            if (readCrashes() >= MAX_CRASHES) {
+                return false;
+            }
+            try {
+                return Settings.Secure.getIntForUser(
+                        context.getContentResolver(),
+                        SETTING_USE_COLORCC,
+                        defaultUseColorCC ? 1 : 0,
+                        UserHandle.USER_CURRENT) != 0;
+            } catch (Throwable unused) {
+                return defaultUseColorCC;
+            }
         }
-        try {
-            return Settings.Secure.getIntForUser(
-                    context.getContentResolver(),
-                    SETTING_USE_COLORCC,
-                    1,
-                    UserHandle.USER_CURRENT) != 0;
-        } catch (Throwable unused) {
-            return true;
-        }
-    }
 
     public static void setColorCCEnabled(Context context, boolean enabled) {
         if (context == null) return;
@@ -661,7 +663,7 @@ public final class ColorCCBridge {
             if (view == null) continue;
             try {
                 boolean enabled = isColorCCEnabled(view.getContext());
-                Glass.dark = true;
+                Glass.dark = (view.getResources().getConfiguration().uiMode & 48) == 32;
                 boolean z = enabled && footerGlass && !(Glass.look == 2 && !Glass.dark);
                 Drawable background = view.getBackground();
                 int paddingLeft = view.getPaddingLeft();
@@ -699,7 +701,7 @@ public final class ColorCCBridge {
     }
 
     static boolean noteGlassy(View view) {
-        Glass.dark = true;
+        Glass.dark = (view.getResources().getConfiguration().uiMode & 48) == 32;
         return notifGlass && !((Glass.look == 2 && !Glass.dark)
                 || view.getClass().getSimpleName().contains("Shelf"));
     }
