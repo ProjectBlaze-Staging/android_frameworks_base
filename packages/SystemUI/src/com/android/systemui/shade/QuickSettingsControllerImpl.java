@@ -1930,6 +1930,14 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
         if (mPanelView != null
                 && com.android.systemui.qs.colorcc.ColorCCBridge.isColorCCEnabled(
                         mPanelView.getContext())) {
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                if (mColorCCGestureConsumed) {
+                    mColorCCGestureConsumed = false;
+                    mColorCCHorizontalSwiping = false;
+                    setTracking(false);
+                    return true;
+                }
+            }
             if ((action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL)
                     && (mColorCCHorizontalSwiping
                             || com.android.systemui.qs.colorcc.ColorCCBridge.isSlidingPages())) {
@@ -1959,6 +1967,9 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
             if (action == MotionEvent.ACTION_DOWN
                     || (isFullyCollapsed && event.getDownTime() != mLastColorCCDownTime)) {
                 onTouchDownFromPanel(event, isFullyCollapsed);
+            }
+            if (action == MotionEvent.ACTION_MOVE && mColorCCGestureConsumed) {
+                return true;
             }
             if (action == MotionEvent.ACTION_MOVE
                     && (mColorCCHorizontalSwiping
@@ -1998,14 +2009,17 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
                 }
 
                 if (mColorCCHorizontalSwiping) {
-                    float w = Math.max(1f, mPanelView.getWidth() * 0.65f);
-                    float progress = MathUtils.constrain(Math.abs(dx) / w, 0f, 1f);
                     boolean toControls = !mColorCCSwipeFromControls;
                     mColorCCGestureConsumed = true;
                     mColorCCHorizontalSwiping = false;
                     setTracking(false);
+                    setExpandImmediate(toControls);
+                    mNotificationStackScrollLayoutController.setShouldShowShelfOnly(
+                            toControls && !mSplitShadeEnabled);
+                    setExpansionHeight(toControls ? mMaxExpansionHeight : mMinExpansionHeight);
                     com.android.systemui.qs.colorcc.ColorCCBridge.animateHorizontalShadeSlide(
                             toControls);
+                    syncColorCCNotificationStackVisibility();
                     return true;
                 }
             }
@@ -2138,6 +2152,18 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
                 onTouchDownFromPanel(event, false);
                 return false;
             }
+            if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
+                if (mColorCCGestureConsumed) {
+                    mColorCCGestureConsumed = false;
+                    mColorCCHorizontalSwiping = false;
+                    setTracking(false);
+                    return true;
+                }
+                return false;
+            }
+            if (act == MotionEvent.ACTION_MOVE && mColorCCGestureConsumed) {
+                return true;
+            }
             if (act == MotionEvent.ACTION_MOVE && mShadeExpandedFraction >= 0.85f) {
                 float dx = event.getRawX() - mColorCCHorizontalDownX;
                 float dy = event.getRawY() - mColorCCHorizontalDownY;
@@ -2166,8 +2192,13 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
                             mColorCCHorizontalSwiping = false;
                             setTracking(false);
                             cancelExpansionAnimation();
+                            setExpandImmediate(toControls);
+                            mNotificationStackScrollLayoutController.setShouldShowShelfOnly(
+                                    toControls && !mSplitShadeEnabled);
+                            setExpansionHeight(toControls ? mMaxExpansionHeight : mMinExpansionHeight);
                             com.android.systemui.qs.colorcc.ColorCCBridge.animateHorizontalShadeSlide(
                                     toControls);
+                            syncColorCCNotificationStackVisibility();
                             return true;
                         }
                     }
