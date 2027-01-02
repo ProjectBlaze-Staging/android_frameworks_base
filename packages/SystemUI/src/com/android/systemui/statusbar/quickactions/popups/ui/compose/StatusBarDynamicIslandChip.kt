@@ -493,11 +493,16 @@ private fun UtilityStatusIslandChip(
     val rightSegmentWidth =
         (when (viewModel.popupContent) {
             is PopupContentModel.Alarm -> 72.dp
-            is PopupContentModel.SystemEvent -> if (isCallOrRecording) 78.dp else 60.dp
+            is PopupContentModel.SystemEvent ->
+                if (isCallOrRecording) 78.dp else if (omitCameraGap) 48.dp else 60.dp
             else -> 80.dp
         } * widthScale).coerceAtLeast(eventTextWidth)
     val connectedIslandWidth = if (isSystemEvent) {
-        rightSegmentWidth * 2 + cameraGapWidth
+        if (omitCameraGap) {
+            (30.dp * widthScale) + rightSegmentWidth
+        } else {
+            rightSegmentWidth * 2 + cameraGapWidth
+        }
     } else
         ((CompactUtilityConnectedIslandChromeWidth * widthScale) +
                 cameraGapWidth +
@@ -557,7 +562,7 @@ private fun UtilityStatusIslandChip(
                 (if (isFlashlight) {
                     Modifier.weight(1f)
                 } else {
-                    Modifier.width(if (isSystemEvent) rightSegmentWidth else 30.dp * widthScale)
+                    Modifier.width(if (isSystemEvent && !omitCameraGap) rightSegmentWidth else 30.dp * widthScale)
                 })
                     .padding(start = (if (isSystemEvent) 12.dp else 10.dp) * widthScale),
             contentAlignment = Alignment.CenterStart,
