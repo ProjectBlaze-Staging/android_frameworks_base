@@ -92,9 +92,10 @@ public final class ColorCCBridge {
 
     // Dual-Shade & Horizontal Pager State:
     // state 0 = QS (ColorCC), state 1 = Notifications, state 2 = Sliding between them
-    private static volatile int currentState = 0;
-    private static volatile int stateOnDown = 0;
-    private static volatile int stateToChange = 0;
+    // Default to Notifications (1) so waking onto the lockscreen never auto-expands Controls.
+    private static volatile int currentState = 1;
+    private static volatile int stateOnDown = 1;
+    private static volatile int stateToChange = 1;
     private static volatile float draggedFraction = 0.0f;
     private static volatile String slideDirectionStr = "DOWN";
     private static volatile boolean splitModeEnabled = true;
@@ -487,11 +488,10 @@ public final class ColorCCBridge {
         com.android.systemui.util.ScrimUtils.get()
                 .setQsExpansion(Math.max(shadeFraction, qsExpansion));
         if (panelExp <= 0.001f && qsExp <= 0.001f) {
-            if (currentState == 2) {
-                currentState = stateToChange;
-                stateOnDown = currentState;
-                draggedFraction = 0.0f;
-            }
+            currentState = 1;
+            stateOnDown = 1;
+            stateToChange = 1;
+            draggedFraction = 0.0f;
             PageSwipe.onNativeSlideEnd();
         } else if (qsExpansion >= 0.85f && currentState == 1) {
             currentState = 0;

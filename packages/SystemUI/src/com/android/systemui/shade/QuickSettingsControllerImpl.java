@@ -1081,7 +1081,9 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
         if (mPanelView != null
                 && com.android.systemui.qs.colorcc.ColorCCBridge.isColorCCEnabled(
                         mPanelView.getContext())) {
-            if (!com.android.systemui.qs.colorcc.ColorCCBridge.isSlidingPages()
+            float qsFrac = computeExpansionFraction();
+            if (mBarState != KEYGUARD
+                    && !com.android.systemui.qs.colorcc.ColorCCBridge.isSlidingPages()
                     && !mAnimating) {
                 if (com.android.systemui.qs.colorcc.ColorCCBridge.isShowingControlsPage()) {
                     float targetHeight = mMinExpansionHeight
@@ -1094,8 +1096,11 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
                     setExpansionHeight(mMinExpansionHeight);
                 }
             }
+            // On KEYGUARD, expandedFraction is 1.0 simply because the lockscreen is visible;
+            // only forward real QS expansion so waking from AOD doesn't auto-open ColorCC.
+            float effectiveShadeFrac = (mBarState == KEYGUARD) ? qsFrac : expandedFraction;
             com.android.systemui.qs.colorcc.ColorCCBridge.onQsExpansionChanged(
-                    computeExpansionFraction(), expandedFraction);
+                    qsFrac, effectiveShadeFrac);
             syncColorCCNotificationStackVisibility();
         }
     }
