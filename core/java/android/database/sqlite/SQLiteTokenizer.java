@@ -112,7 +112,9 @@ public class SQLiteTokenizer {
                 final int end = pos;
 
                 final String token = sql.substring(start, end);
-                checker.accept(token);
+                if (checker != null) {
+                    checker.accept(token);
+                }
 
                 continue;
             }
@@ -149,7 +151,9 @@ public class SQLiteTokenizer {
                     } else {
                         token = tokenUnquoted;
                     }
-                    checker.accept(token);
+                    if (checker != null) {
+                        checker.accept(token);
+                    }
                 } else {
                     if ((options & OPTION_TOKEN_ONLY) != 0) {
                         throw genException("Non-token detected", sql);
@@ -171,7 +175,9 @@ public class SQLiteTokenizer {
 
                 final String token = sql.substring(quoteStart + 1, quoteEnd);
 
-                checker.accept(token);
+                if (checker != null) {
+                    checker.accept(token);
+                }
                 continue;
             }
             if (ch == '(') {
@@ -188,7 +194,7 @@ public class SQLiteTokenizer {
                 }
                 continue;
             }
-            if ((options &= OPTION_TOKEN_ONLY) != 0) {
+            if ((options & OPTION_TOKEN_ONLY) != 0) {
                 throw genException("Non-token detected", sql);
             }
 
