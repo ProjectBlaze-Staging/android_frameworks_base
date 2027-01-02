@@ -206,12 +206,11 @@ public class BlazeWallpaperVisualEffectsView extends View {
                         WindowManager.LayoutParams.WRAP_CONTENT,
                         WindowManager.LayoutParams.WRAP_CONTENT,
                         WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                                | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                         PixelFormat.TRANSLUCENT);
-                mFpsHudParams.gravity = Gravity.TOP | Gravity.START;
-                mFpsHudParams.x = Math.round(16 * d);
-                mFpsHudParams.y = Math.round(48 * d);
+                mFpsHudParams.gravity = Gravity.TOP | Gravity.END;
+                mFpsHudParams.x = Math.round(12 * d);
+                mFpsHudParams.y = Math.round(8 * d);
                 mFpsHudParams.setTitle("BlazeGameSpaceFpsHud");
 
                 mFpsHudView.setOnTouchListener(new OnTouchListener() {
@@ -227,8 +226,8 @@ public class BlazeWallpaperVisualEffectsView extends View {
                                 touchY = event.getRawY();
                                 return true;
                             case MotionEvent.ACTION_MOVE:
-                                mFpsHudParams.x = initX + Math.round(event.getRawX() - touchX);
-                                mFpsHudParams.y = initY + Math.round(event.getRawY() - touchY);
+                                mFpsHudParams.x = Math.max(0, initX - Math.round(event.getRawX() - touchX));
+                                mFpsHudParams.y = Math.max(0, initY + Math.round(event.getRawY() - touchY));
                                 try {
                                     wm.updateViewLayout(mFpsHudView, mFpsHudParams);
                                 } catch (Throwable ignored) {}
