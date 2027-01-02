@@ -4678,6 +4678,15 @@ public class PhoneWindowManager implements WindowManagerPolicy {
                     result &= ~ACTION_PASS_TO_USER;
                     break;
                 }
+                if (!interactive && down
+                        && (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
+                                || keyCode == KeyEvent.KEYCODE_VOLUME_UP)
+                        && Settings.System.getIntForUser(mContext.getContentResolver(),
+                                "volume_wake_screen", 0, UserHandle.USER_CURRENT) != 0) {
+                    wakeUpFromWakeKey(event);
+                    result &= ~ACTION_PASS_TO_USER;
+                    break;
+                }
                 int gestureType = keyCode == KEYCODE_VOLUME_DOWN
                         ? KeyGestureEvent.KEY_GESTURE_TYPE_VOLUME_DOWN
                         : keyCode == KEYCODE_VOLUME_UP
