@@ -472,7 +472,9 @@ public final class PixelPropsUtils {
                 try {
                     field.set(null, val);
                 } catch (IllegalAccessException iae) {
-                    Log.e(TAG, "Failed to set prop " + key, iae);
+                    // Android 17 rejects reflective writes to some public static final Build fields
+                    // (e.g. Build.TYPE, Build.TAGS); log at debug level instead of spamming errors.
+                    dlog("Skipping immutable prop " + key + ": " + iae.getMessage());
                 }
                 field.setAccessible(false);
                 dlog("Set prop " + key + " to " + value);
