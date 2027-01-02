@@ -38,10 +38,12 @@ fun rememberAlbumArtAccent(artworkDrawable: Drawable?, fallback: Color): Color {
     LaunchedEffect(artworkDrawable) {
         extracted = null
         if (artworkDrawable == null) return@LaunchedEffect
+        // Rasterize Drawable on the Main thread to avoid SkiaCanvas SIGSEGV on VectorDrawables.
+        val bitmap = runCatching { artworkDrawable.toBitmap(width = 64, height = 64) }.getOrNull()
+            ?: return@LaunchedEffect
         val rgb =
             withContext(Dispatchers.Default) {
                 runCatching {
-                    val bitmap = artworkDrawable.toBitmap(width = 64, height = 64)
                     val palette = Palette.from(bitmap).generate()
                     palette.vibrantSwatch?.rgb
                         ?: palette.lightVibrantSwatch?.rgb

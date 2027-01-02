@@ -103,10 +103,17 @@ internal fun rememberCosArtTint(artwork: Drawable?): Color {
             tint = Color.Transparent
             return@LaunchedEffect
         }
+        // Rasterize Drawable on the Main thread: VectorDrawable/AdaptiveIconDrawable draw calls
+        // are not thread-safe and SIGSEGV inside SkiaCanvas on Dispatchers.Default.
+        val bitmap = runCatching { artwork.toBitmap(64, 64) }.getOrNull()
+        if (bitmap == null) {
+            tint = Color.Transparent
+            return@LaunchedEffect
+        }
         tint =
             withContext(Dispatchers.Default) {
                 runCatching {
-                        val palette = Palette.from(artwork.toBitmap(64, 64)).generate()
+                        val palette = Palette.from(bitmap).generate()
                         val rgb = palette.dominantSwatch?.rgb ?: return@runCatching Color.Transparent
                         val hsv = FloatArray(3)
                         android.graphics.Color.colorToHSV(rgb, hsv)

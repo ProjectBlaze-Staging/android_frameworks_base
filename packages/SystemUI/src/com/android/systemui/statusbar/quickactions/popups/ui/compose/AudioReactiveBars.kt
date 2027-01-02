@@ -527,9 +527,14 @@ private fun rememberArtworkPalette(
             state.value = List(BarCount) { fallback }
             return@LaunchedEffect
         }
+        // Rasterize Drawable on the Main thread to avoid SkiaCanvas SIGSEGV on VectorDrawables.
+        val bitmap = drawable.toSmallBitmap(size = 64)
+        if (bitmap == null) {
+            state.value = List(BarCount) { fallback }
+            return@LaunchedEffect
+        }
         val extracted = withContext(Dispatchers.Default) {
             runCatching {
-                val bitmap = drawable.toSmallBitmap(size = 64) ?: return@runCatching null
                 val palette = Palette.from(bitmap).maximumColorCount(16).generate()
                 val candidates = listOfNotNull(
                     palette.vibrantSwatch?.rgb,
