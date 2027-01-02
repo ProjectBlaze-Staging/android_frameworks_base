@@ -208,18 +208,33 @@ constructor(
                 }
                 Icon.TYPE_RESOURCE -> {
                     val resources = resolveResourcesForIcon(context, icon)
-                    resources?.let {
-                        loadDrawableSync(
-                            ImageDecoder.createSource(it, icon.resId),
-                            maxWidth,
-                            maxHeight,
-                            allocator,
-                        )
+                    val isXmlDrawable =
+                        resources?.let {
+                            try {
+                                val value = android.util.TypedValue()
+                                it.getValue(icon.resId, value, true)
+                                value.string?.toString()?.endsWith(".xml", ignoreCase = true) ==
+                                    true
+                            } catch (_: NotFoundException) {
+                                false
+                            }
+                        } == true
+                    if (isXmlDrawable) {
+                        loadIconDrawable(icon, context)
+                    } else {
+                        resources?.let {
+                            loadDrawableSync(
+                                ImageDecoder.createSource(it, icon.resId),
+                                maxWidth,
+                                maxHeight,
+                                allocator,
+                            )
+                        }
+                            // Fallback to non-ImageDecoder load if the attempt failed (e.g. the
+                            // resource
+                            // is a Vector drawable which ImageDecoder doesn't support.)
+                            ?: loadIconDrawable(icon, context)
                     }
-                        // Fallback to non-ImageDecoder load if the attempt failed (e.g. the
-                        // resource
-                        // is a Vector drawable which ImageDecoder doesn't support.)
-                        ?: loadIconDrawable(icon, context)
                 }
                 Icon.TYPE_BITMAP -> {
                     BitmapDrawable(context.resources, icon.bitmap)
