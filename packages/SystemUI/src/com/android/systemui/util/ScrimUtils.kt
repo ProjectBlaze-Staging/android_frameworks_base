@@ -335,7 +335,7 @@ class ScrimUtils private constructor(context: Context?) {
     }
 
     fun setQsExpansion(expansion: Float) {
-        val fullyCollapsed = expansion <= 0f
+        val fullyCollapsed = expansion <= 0.01f
         if (fullyCollapsed) {
             mWallpaperDepthUtils?.getDepthWallpaperView()?.translationZ = 0f
             if (mStateIsKeyguard) {
@@ -344,6 +344,7 @@ class ScrimUtils private constructor(context: Context?) {
             }
         } else {
             mWallpaperDepthUtils?.getDepthWallpaperView()?.translationZ = -100f
+            mWallpaperDepthUtils?.hideDepthWallpaper()
         }
     }
 

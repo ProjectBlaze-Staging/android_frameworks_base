@@ -421,6 +421,8 @@ public class WallpaperDepthUtils {
                 && !mDynamicBarExpanded
                 && !mUnlocking
                 && isKeyguardState
+                && !com.android.systemui.qs.colorcc.ColorCCBridge.isShadeOrQsExpanded()
+                && ScrimUtils.get().isPanelFullyCollapsed()
                 && mContext.getResources().getConfiguration().orientation != Configuration.ORIENTATION_LANDSCAPE
                 && !albumArtVisible;
     }
@@ -999,16 +1001,10 @@ public class WallpaperDepthUtils {
         int minExpectedFg = (w * midY) / 18;
         int maxExpectedFg = (w * midY) * 6 / 10;
         if (fgAboveMidCount < minExpectedFg || fgAboveMidCount > maxExpectedFg) {
-            for (int y = 0; y < h; y++) {
-                int row = y * w;
-                float ny = y / (float) h;
-                for (int x = 0; x < w; x++) {
-                    float nx = (x / (float) w) - 0.5f;
-                    float archY = 0.27f + (nx * nx) * 0.65f;
-                    boolean inSubjectZone = ny >= archY;
-                    alphaMask[row + x] = inSubjectZone ? 255 : 0;
-                }
-            }
+            Log.d("WallpaperDepthUtils", "Auto subject extraction inconclusive (fgAboveMid="
+                    + fgAboveMidCount + "); skipping fallback dome cutout");
+            if (small != source) small.recycle();
+            return null;
         }
 
         int[] smoothed = new int[w * h];

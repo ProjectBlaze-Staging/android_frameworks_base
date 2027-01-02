@@ -477,9 +477,15 @@ public final class ColorCCBridge {
                 }
             }
 
+    public static boolean isShadeOrQsExpanded() {
+        return qsExpansion > 0.01f || shadeFraction > 0.05f;
+    }
+
     public static void onQsExpansionChanged(float qsExp, float panelExp) {
         qsExpansion = Logic.clamp(qsExp);
         shadeFraction = Logic.clamp(panelExp);
+        com.android.systemui.util.ScrimUtils.get()
+                .setQsExpansion(Math.max(shadeFraction, qsExpansion));
         if (panelExp <= 0.001f && qsExp <= 0.001f) {
             if (currentState == 2) {
                 currentState = stateToChange;
